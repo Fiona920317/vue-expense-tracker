@@ -1,6 +1,12 @@
 <template>
   <h3>History</h3>
-  <ul id="list" class="list" v-for="(item, key) in transactions" :key="item.id">
+  <ul
+    v-if="transactions.length != 0"
+    id="list"
+    class="list"
+    v-for="(item, key) in transactions"
+    :key="item.id"
+  >
     <li
       :class="item.amount > 0 ? 'plus' : 'minus'"
       @click="emit('editedTransactionId', item.id)"
@@ -14,6 +20,9 @@
       </button>
     </li>
   </ul>
+  <div v-else style="text-align: center">
+    <p style="font-size: 24px">No Transactions Here</p>
+  </div>
 </template>
 <script setup>
 const props = defineProps({

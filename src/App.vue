@@ -18,17 +18,20 @@ import IncomeExpenses from "./components/IncomeExpenses.vue";
 import TransactionList from "./components/TransactionList.vue";
 import AddTransactionForm from "./components/AddTransactionForm.vue";
 
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { toast } from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
 
 const transactions = ref([
   //用ref才有響應式功能，能即時更新資料到畫面上
-  { id: 1, text: "Flower", amount: -20 },
-  { id: 2, text: "Salary", amount: 300 },
-  { id: 3, text: "Book", amount: -10 },
-  { id: 4, text: "Camera", amount: 150 },
 ]);
+
+onMounted(() => {
+  const savedTransactions = JSON.parse(localStorage.getItem("transactions"));
+  if (savedTransactions) {
+    transactions.value = savedTransactions;
+  }
+});
 
 //Get total
 const total = computed(() => {
@@ -61,6 +64,7 @@ const addNewTransaction = (transactionData) => {
     text: transactionData.text,
     amount: transactionData.amount,
   });
+  localStorage.setItem("transactions", JSON.stringify(transactions.value));
 };
 //deleteTransaction
 const deleteTransaction = (Id) => {
@@ -69,12 +73,6 @@ const deleteTransaction = (Id) => {
   toast.success("Transaction deleted!", {
     autoClose: 2000, // 2秒後自動關閉
   });
-};
-
-//editTrasaction
-const editTransaction = (Id) => {
-  console.log(Id);
-  const temp = { ...transactions.value.find((item) => item.id == Id) };
-  console.log(temp);
+  localStorage.setItem("transactions", JSON.stringify(transactions.value));
 };
 </script>
