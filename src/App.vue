@@ -3,8 +3,11 @@
   <div class="container">
     <Balance :total="total" />
     <IncomeExpenses :income="income" :expenses="expenses" />
-    <TransactionList :transactions="transactions" />
-    <AddTransactionForm />
+    <TransactionList
+      :transactions="transactions"
+      @deletedTransactionId="deleteTransaction"
+    />
+    <AddTransactionForm @addNewTransaction="addNewTransaction" />
   </div>
 </template>
 
@@ -16,6 +19,8 @@ import TransactionList from "./components/TransactionList.vue";
 import AddTransactionForm from "./components/AddTransactionForm.vue";
 
 import { ref, computed } from "vue";
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
 
 const transactions = ref([
   //用ref才有響應式功能，能即時更新資料到畫面上
@@ -48,4 +53,28 @@ const expenses = computed(() => {
       return acc + transaction.amount;
     }, 0);
 });
+
+//addNewTransaction
+const addNewTransaction = (transactionData) => {
+  transactions.value.push({
+    id: Math.random().toString(36).substring(2, 12),
+    text: transactionData.text,
+    amount: transactionData.amount,
+  });
+};
+//deleteTransaction
+const deleteTransaction = (Id) => {
+  console.log("emit Id to App.vue", Id);
+  transactions.value = transactions.value.filter((item) => item.id != Id);
+  toast.success("Transaction deleted!", {
+    autoClose: 2000, // 2秒後自動關閉
+  });
+};
+
+//editTrasaction
+const editTransaction = (Id) => {
+  console.log(Id);
+  const temp = { ...transactions.value.find((item) => item.id == Id) };
+  console.log(temp);
+};
 </script>

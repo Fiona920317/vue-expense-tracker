@@ -37,15 +37,19 @@ import "vue3-toastify/dist/index.css";
 
 //Add a new transaction record
 const temp = ref({ id: null, text: null, amount: null });
+const emit = defineEmits(["addNewTransaction"]);
+
 const onSubmit = () => {
   if (!temp.value.text || !temp.value.amount) {
-    console.log(1);
+    console.log("failed");
     validationFailed();
   } else {
+    console.log("successed", temp.value);
     validationSuccessed();
+    emit("addNewTransaction", temp.value);
+    temp.value.text = null;
+    temp.value.amount = null;
   }
-  console.log(temp.value.text);
-  console.log(temp.value.amount);
 };
 const validationFailed = () => {
   toast.error("Text and Amount are both required!", {
